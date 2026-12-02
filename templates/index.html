@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>arXiv Vector Search</title>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <style>
+    :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e2dd; --accent:#2f5d50; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+           background:var(--bg); color:var(--ink); }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .stats { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom: 12px; }
+    .tabs button { border:1px solid var(--line); background:var(--card); padding:8px 14px;
+                   border-radius:8px; cursor:pointer; font-size:14px; }
+    .tabs button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .panel { display:none; gap:8px; flex-wrap:wrap; }
+    .panel.active { display:flex; }
+    input { padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:15px; background:var(--card); }
+    input[type=text] { flex:1; min-width:240px; }
+    #results { margin-top: 20px; }
+    .result-table { width:100%; border-collapse:collapse; background:var(--card); font-size:14px; }
+    .result-table th, .result-table td { border-bottom:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    .result-table th { color:var(--muted); font-weight:600; font-size:12px; }
+    .result-table td:first-child { font-variant-numeric: tabular-nums; color: var(--accent); white-space:nowrap; }
+    a { color: var(--ink); font-weight:600; }
+    button.link { background:none; border:none; color:var(--accent); padding:4px 0 0; cursor:pointer; font-size:12px; }
+    .empty { color: var(--muted); }
+    .htmx-indicator { display:none; color:var(--muted); font-size:13px; }
+    .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display:inline; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>arXiv Vector Search</h1>
+  <div class="stats">논문 {{ total }}편 · PDF 처리 {{ with_pdf }}편 · 본문 청크 {{ sections }}개</div>
+
+  <div class="tabs">
+    <button class="active" data-panel="p-semantic">논문 검색 (초록)</button>
+    <button data-panel="p-sections">본문 검색</button>
+    <button data-panel="p-tables">표 검색</button>
+    <button data-panel="p-author">저자 검색</button>
+  </div>
+
+  <form id="p-semantic" class="panel active" hx-get="/search/semantic" hx-target="#results"
+        hx-trigger="submit, keyup changed delay:700ms from:input[name=q]" hx-indicator="#loading">
+    <input type="text" name="q" placeholder="찾고 싶은 내용을 문장으로 (예: efficient long-context attention)">
+    <input type="text" name="category" placeholder="카테고리 (예: cs.CL)" style="flex:0 0 160px;min-width:0">
+    <input type="date" name="date_from" title="이 날짜 이후">
+  </form>
+
+  <form id="p-sections" class="panel" hx-get="/search/sections" hx-target="#results"
+        hx-trigger="submit, keyup changed delay:700ms from:input[name=q]" hx-indicator="#loading">
+    <input type="text" name="q" placeholder="본문에서 찾을 내용 (예: how they evaluate hallucination)">
+  </form>
+
+  <form id="p-tables" class="panel" hx-get="/search/tables" hx-target="#results"
+        hx-trigger="submit, keyup changed delay:700ms from:input[name=q]" hx-indicator="#loading">
+    <input type="text" name="q" placeholder="표 내용 (예: MMLU accuracy comparison)">
+  </form>
+
+  <form id="p-author" class="panel" hx-get="/search/author" hx-target="#results"
+        hx-trigger="submit, keyup changed delay:500ms from:input[name=q]" hx-indicator="#loading">
+    <input type="text" name="q" placeholder="저자 이름">
+  </form>
+
+  <span id="loading" class="htmx-indicator">검색 중…</span>
+  <div id="results"></div>
+</main>
+<script>
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.panel).classList.add('active');
+      document.getElementById('results').innerHTML = '';
+    });
+  });
+</script>
+</body>
+</html>

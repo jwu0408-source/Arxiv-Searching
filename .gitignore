@@ -1,0 +1,43 @@
+# 비밀 값 — 절대 올리지 않는다 (finalproject/.env 한 파일만 쓴다)
+.env
+.env.*
+
+# 파이썬 환경·캐시
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# LangGraph Studio 임시 파일
+interview/.langgraph_api/
+
+# 실행 중 생기는 파일 — 개인정보·DB와 짝인 파일은 DB 백업과 함께 따로 옮긴다
+interview/data/uploads/
+interview/data/photos/
+interview/data/corpus/
+interview/data/audio/
+interview/data/shots/
+# 시연 녹화 영상(약 1.6GB). 필요하면 따로 옮긴다
+interview/data/demo_video/
+interview/data/*.out
+interview/data/*.log
+interview/data/*.start
+interview/data/*.end
+interview/data/*.done
+interview/data/*.finished
+
+# 백업 묶음
+backups/
+db-backup/
+
+# 개인 설정
+.claude/settings.local.json
+
+# 쓰지 않는 음성 샘플
+interview/data/voice_*.mp3
+# 일회성 수정 스크립트·환경 덤프
+interview/data/*_patch.py
+interview/data/pip_freeze_*.txt
+# tests/ 일부를 복사한 사본(중복)
+interview/문서/test/
+*.pdf
